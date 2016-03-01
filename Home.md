@@ -50,54 +50,74 @@ The "M" version of MobvistaSDK.
 
 ## Native数据接口接入方法  
 * 1.确保SDK已经初始化。
-* 2.`#import <MVSDK/MVNativeAdManager.h>`   
-    `#import <MVSDK/MVNativeScrollView.h>`(如果不需要轮播广告可不添加)   
+* 2.`#import <MVSDK/MVNativeAdManager.h>`  
+    `#import <MVSDK/MVNativeScrollView.h>`(如果不需要轮播广告可不添加)  
     `#import <MVSDK/MVTemplate.h>`(如果不需要多模板可不添加)
 * 3.初始化MVNativeAdManager并设置MVNativeAdManager的delegate
 * 4.通过MVNativeAdManager的`- (void)loadAds`加载数据；
-通过MVSDK的 第一种方式：`- (void)preloadNativeAdsWithUnitId:(nonnull NSString *)unitId fbPlacementId:(nullable NSString *)fbPlacementId forNumAdsRequested:(NSUInteger)numAdsRequested`
-第二种方式：`- (void)preloadNativeAdsWithUnitId:(nonnull NSString *)unitId fbPlacementId:(nullable NSString *)fbPlacementId supportedTemplates:(nullable NSArray *)templates autoCacheImage:(BOOL)autoCacheImage forNumAdsRequested:(NSUInteger)numAdsRequested`
-第三种方式：`- (void)preloadNativeFramesWithUnitId:(nonnull NSString *)unitId fbPlacementId:(nullable NSString *)fbPlacementId supportedFrameTemplates:(nullable NSArray *)templates  autoCacheImage:(BOOL)autoCacheImage forNumFramesRequested:(NSUInteger)numFramesRequested;
-`这三种方式的其中一种方式预加载数据，具体使用请看下面的Sample，`- (void)loadAds`可以通过delegate的回调来得到结果。
-* 5.得到广告后，通过`- (void)registerViewForInteraction:(nonnull UIView *)view withCampaign:(nonnull MVCampaign )campaign`方法来注册广告显示的view到SDK，后续用户在点击这个view的时候会直接跳转广告展示。
-* 6.如果需要将view解除和广告的绑定，则调用`- (void)unregisterView:(nonnull UIView *)view`方法
-* 7.如果引入了FBAudienceNetwork.framework，SDK将会根据开发者后台配置决定是否请求Facebook广告，如果请求，SDK将会把数据转化成统一的数据结构MVCampaign返回。如果没有引入FBAudienceNetwork.framework，无论后台配置如何，都不会请求Facebook广告。
+通过MVSDK的 <br/>
+第一种方式：`- (void)preloadNativeAdsWithUnitId:(nonnull NSString *)unitId fbPlacementId:(nullable NSString *)fbPlacementId forNumAdsRequested:(NSUInteger)numAdsRequested;`<br/>
+第二种方式：`- (void)preloadNativeAdsWithUnitId:(nonnull NSString *)unitId fbPlacementId:(nullable NSString *)fbPlacementId supportedTemplates:(nullable NSArray *)templates autoCacheImage:(BOOL)autoCacheImage forNumAdsRequested:(NSUInteger)numAdsRequested;`<br/>
+第三种方式：`- (void)preloadNativeFramesWithUnitId:(nonnull NSString *)unitId fbPlacementId:(nullable NSString *)fbPlacementId supportedFrameTemplates:(nullable NSArray *)templates  autoCacheImage:(BOOL)autoCacheImage forNumFramesRequested:(NSUInteger)numFramesRequested;`<br/>
+这三个方式中的其中一个方式预加载数据，使用第二种和第三种时应增加头文件`#import <MVSDK/MVTemplate.h>`，用类方法创建模板，如果创建多个，可以把所有的模板放在一个数组中，并把数组放进对应的参数里面，具体使用请看下面的Sample。
+* 5.通过MVNativeAdManager的 <br/>
+第一种方式：`- (nonnull instancetype)initWithUnitID:(nonnull NSString *)unitId
+                         fbPlacementId:(nullable NSString *)fbPlacementId
+                    forNumAdsRequested:(NSUInteger)numAdsRequested
+              presentingViewController:(nullable UIViewController *)viewController;`<br/>
+第二种方式：`- (nonnull instancetype)initWithUnitID:(nonnull NSString *)unitId
+                         fbPlacementId:(nullable NSString *)fbPlacementId
+                    forNumAdsRequested:(NSUInteger)numAdsRequested
+                    supportedTemplates:(nullable NSArray *)templates
+                        autoCacheImage:(BOOL)autoCacheImage
+              presentingViewController:(nullable UIViewController *)viewController;
+;`<br/>
+第三种方式：`- (nonnull instancetype)initWithUnitID:(nonnull NSString *)unitId
+                         fbPlacementId:(nullable NSString *)fbPlacementId
+                  forNumframeRequested:(NSUInteger)numFramesRequested
+                    supportedTemplates:(nullable NSArray *)templates
+                        autoCacheImage:(BOOL)autoCacheImage
+              presentingViewController:(nullable UIViewController *)viewController;`<br/>
+这三个方式中的其中一个方式初始化，使用第二种和第三种时应增加头文件`#import <MVSDK/MVTemplate.h>`，用类方法创建模板，如果创建多个，可以把所有的模板放在一个数组中，并把数组放进对应的参数里面，然后通过`- (void)loadAds`加载数据，最后由delegate的回调来得到结果，具体使用请看下面的Sample。
+* 6.得到广告后，通过`- (void)registerViewForInteraction:(nonnull UIView *)view withCampaign:(nonnull MVCampaign )campaign`方法来注册广告显示的view到SDK，后续用户在点击这个view的时候会直接跳转广告展示。
+* 7.如果需要将view解除和广告的绑定，则调用`- (void)unregisterView:(nonnull UIView *)view`方法
+* 8.如果引入了FBAudienceNetwork.framework，SDK将会根据开发者后台配置决定是否请求Facebook广告，如果请求，SDK将会把数据转化成统一的数据结构MVCampaign返回。如果没有引入FBAudienceNetwork.framework，无论后台配置如何，都不会请求Facebook广告。
     
 * **Sample：**
 ```
-//初始化MVNativeAdManager方法1 基础用法
+//初始化MVNativeAdManager方法1    基础用法
 MVNativeAdManager *adManager = [[MVNativeAdManager alloc] initWithUnitID:unit_native fbPlacementId:fb_id forNumAdsRequested:num presentingViewController:self];
 adManager.delegate = self;
 
-//初始化MVNativeAdManager方法2 非轮播
+//初始化MVNativeAdManager方法2    在基础用法基础上增加了多模板和是否自动缓存图片的功能
 MVTemplate *template1 = [MVTemplate templateWithType:MVAD_TEMPLATE_BIG_IMAGE adsNum:1];
 MVTemplate *template2 = [MVTemplate templateWithType:MVAD_TEMPLATE_ONLY_ICON adsNum:10];
 NSArray *temArr = @[template1, template2];
 MVNativeAdManager *adManager = [[MVNativeAdManager alloc] initWithUnitID:unit_native fbPlacementId:fb_id forNumAdsRequested:10 supportedTemplates:temArr autoCacheImage:YES presentingViewController:self];
 adManager.delegate = self;
 
-//初始化MVNativeAdManager方法3 轮播
+//初始化MVNativeAdManager方法3    轮播
 MVTemplate *template1 = [MVTemplate templateWithType:MVAD_TEMPLATE_BIG_IMAGE adsNum:1];
 MVTemplate *template2 = [MVTemplate templateWithType:MVAD_TEMPLATE_ONLY_ICON adsNum:10];
 NSArray *temArr = @[template1, template2];
 MVNativeAdManager *adManager = [[MVNativeAdManager alloc] initWithUnitID:unit_native fbPlacementId:fb_id forNumframeRequested:10 supportedTemplates:temArr autoCacheImage:YES presentingViewController:self];
 adManager.delegate = self;
 
-//预加载广告方法1 基础用法
+//预加载广告方法1    基础用法
 [[MVSDK sharedInstance] preloadNativeAdsWithUnitId:unit_native fbPlacementId:fb_id forNumAdsRequested:num];
 
-//预加载广告方法2 非轮播
+//预加载广告方法2    在基础用法基础上增加了多模板和是否自动缓存图片的功能
 MVTemplate *template1 = [MVTemplate templateWithType:MVAD_TEMPLATE_BIG_IMAGE adsNum:1];
 MVTemplate *template2 = [MVTemplate templateWithType:MVAD_TEMPLATE_ONLY_ICON adsNum:10];
 NSArray *temArr = @[template1, template2];
 [[MVSDK sharedInstance] preloadNativeAdsWithUnitId:unit_native fbPlacementId:fb_id supportedTemplates:temArr autoCacheImage:YES forNumAdsRequested:10];
 
-//预加载广告方法3 轮播
+//预加载广告方法3    轮播
 MVTemplate *template1 = [MVTemplate templateWithType:MVAD_TEMPLATE_BIG_IMAGE adsNum:1];
 MVTemplate *template2 = [MVTemplate templateWithType:MVAD_TEMPLATE_ONLY_ICON adsNum:10];
 NSArray *temArr = @[template1, template2];
 [[MVSDK sharedInstance] preloadNativeFramesWithUnitId:unit_native fbPlacementId:fb_id supportedFrameTemplates:temArr autoCacheImage:YES forNumFramesRequested:10];
-注意：轮播广告必须实现下面两个delegate
+注意：轮播广告必须实现的代理
 1）Native load Frame 成功回调后需要调用setDataList方法(把数据加载到MVNativeScrollView)：
 - (void)nativeFramesLoaded:(NSArray *)nativeFrames
 {
@@ -109,7 +129,10 @@ NSArray *temArr = @[template1, template2];
 }
 
 2）MVNativeFrameScrollView的delegate(显示轮播广告)：
-- (void)customFrameViewWithSuperView:(nonnull UIView *)superView nativeFrame:(nonnull MVFrame *)nativeFrame atIndex:(NSUInteger)index;
+- (void)customFrameViewWithSuperView:(nonnull UIView *)superView nativeFrame:(nonnull MVFrame *)nativeFrame atIndex:(NSUInteger)index
+{
+    //将每一帧数据展示在轮播控件上
+}
 
 
 //加载广告
