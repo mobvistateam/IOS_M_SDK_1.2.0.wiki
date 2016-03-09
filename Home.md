@@ -79,7 +79,7 @@ The "M" version of MobvistaSDK.
 第二种方式：`- (void)preloadNativeAdsWithUnitId:(nonnull NSString *)unitId fbPlacementId:(nullable NSString *)fbPlacementId supportedTemplates:(nullable NSArray *)templates autoCacheImage:(BOOL)autoCacheImage forNumAdsRequested:(NSUInteger)numAdsRequested;`<br/>
 第三种方式：`- (void)preloadNativeFramesWithUnitId:(nonnull NSString *)unitId fbPlacementId:(nullable NSString *)fbPlacementId supportedFrameTemplates:(nullable NSArray *)templates  autoCacheImage:(BOOL)autoCacheImage forNumFramesRequested:(NSUInteger)numFramesRequested;`<br/>
 这三个方式中的其中一个方式预加载数据，使用第二种和第三种时应增加头文件`#import <MVSDK/MVTemplate.h>`，用类方法创建模板，如果创建多个，可以把所有的模板放在一个数组中，并把数组放进对应的参数里面，具体使用请看下面的Sample。
-* 5.得到广告后，通过`- (void)registerViewForInteraction:(nonnull UIView *)view withCampaign:(nonnull MVCampaign )campaign`方法来注册广告显示的view到SDK，后续用户在点击这个view的时候会直接跳转广告展示。
+* 5.得到广告后，通过`- (void)registerViewForInteraction:(nonnull UIView *)view withCampaign:(nonnull MVCampaign )campaign`方法来注册广告显示的view到SDK，后续用户在点击这个view的时候会直接跳转广告展示。也可以通过- (void)registerViewForInteraction:(nonnull UIView *)view withClickableViews:(nonnull NSArray *)clickableViews withCampaign:(nonnull MVCampaign *)campaign;绑定多个可点击的view。
 * 6.如果需要将view解除和广告的绑定，则调用`- (void)unregisterView:(nonnull UIView *)view`方法
 * 7.如果引入了FBAudienceNetwork.framework，SDK将会根据开发者后台配置决定是否请求Facebook广告，如果请求，SDK将会把数据转化成统一的数据结构MVCampaign返回。如果没有引入FBAudienceNetwork.framework，无论后台配置如何，都不会请求Facebook广告。
     
